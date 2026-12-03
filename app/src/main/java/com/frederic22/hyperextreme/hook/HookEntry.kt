@@ -865,6 +865,12 @@ class HookEntry : XposedModule() {
         results["Alive三态状态源"] = attempt("Alive-scrim 状态") {
             AliveScrim.install(this, loader)
         }
+        // 「Alive 桌面息屏联动」：非全屏息屏机型在桌面按电源键会被系统先黑屏淡出（~720ms），
+        // 不会立即触发 linkageViewAnim / doWallpaperBlackAnim；此处仅在 Alive 运行时为桌面
+        // 补开联动通道，并在 onStartedGoingToSleep 第一时间通知 AliveRenderer 屏蔽 KEYGUARD 抢跑。
+        results["Alive桌面息屏联动"] = attempt("Alive-桌面息屏联动") {
+            AliveDesktopAod.install(this, loader)
+        }
         // **一处都没挂上就不占幂等位** —— 关键：上一版是"进函数就置位"，结果用错的 loader
         // 试一次（四处全"未找到"）之后，`onPackageReady` 带着正确 loader 再来就被挡回了。
         // 现在改成"成功才置位"，错的 loader 试过还能等对的。
